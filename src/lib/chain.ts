@@ -1,4 +1,4 @@
-import { createPublicClient, defineChain, http, parseAbi } from "viem";
+import { createPublicClient, defineChain, fallback, http, parseAbi } from "viem";
 
 export const robinhood = defineChain({
   id: 4663,
@@ -16,7 +16,12 @@ export const explorerToken = (a: string) => `${EXPLORER}/token/${a}`;
 export const client = createPublicClient({
   chain: robinhood,
   batch: { multicall: { batchSize: 2048 } },
-  transport: http(process.env.NEXT_PUBLIC_RPC_URL || "https://rpc.mainnet.chain.robinhood.com", { retryCount: 3, timeout: 30_000 }),
+  // PublicNode answers browsers (CORS); the official endpoint is the fallback for servers.
+  transport: fallback([
+    ...(process.env.NEXT_PUBLIC_RPC_URL ? [http(process.env.NEXT_PUBLIC_RPC_URL)] : []),
+    http("https://robinhood-rpc.publicnode.com", { retryCount: 2, timeout: 30_000 }),
+    http("https://rpc.mainnet.chain.robinhood.com", { retryCount: 2, timeout: 30_000 }),
+  ]),
 });
 
 export const FEED_ABI = parseAbi([

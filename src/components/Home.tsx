@@ -84,7 +84,7 @@ export function Home() {
           </div>
         </div>
         <p className="mx-auto max-w-[1240px] px-5 pb-4 text-[12px] text-ink-3 md:px-10">
-          {q ? <>Read from Chainlink feeds at block {block?.toString()} via rpc.mainnet.chain.robinhood.com, refreshed every 20 s. Click a ticker to open its feed on Blockscout.</> : err ? "RPC unreachable, showing last close." : "Reading feeds…"}
+          {q ? <>Read from Chainlink feeds at block {block?.toString()} via a public Robinhood Chain RPC, refreshed every 20 s. Click a ticker to open its feed on Blockscout.</> : err ? "RPC unreachable, showing last close." : "Reading feeds…"}
         </p>
       </section>
 
