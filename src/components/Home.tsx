@@ -11,6 +11,16 @@ import { pct, short, usd } from "@/lib/fmt";
 import { Line } from "./Chart";
 import { CA, Status } from "./Chrome";
 
+function CaLine() {
+  const [ok, setOk] = useState(false);
+  if (!CA) return <p className="mt-4 text-[13px] text-ink-3"><span className="label">$BALLAST</span>&nbsp;&nbsp;CA soon. Launching on Pons.</p>;
+  return (
+    <button onClick={() => { navigator.clipboard?.writeText(CA); setOk(true); setTimeout(() => setOk(false), 1500); }} className="mt-4 block max-w-full truncate text-left text-[13px] text-ink-2 hover:text-sea">
+      <span className="label">$BALLAST CA</span>&nbsp;&nbsp;{CA}&nbsp;&nbsp;<span className="label" style={{ color: ok ? "var(--sea)" : "var(--ink-3)" }}>{ok ? "Copied" : "Copy"}</span>
+    </button>
+  );
+}
+
 const PAPER_KEY = "ballast:paper:v1";
 type Paper = { cash: number; units: Record<string, number>; cost: number; at: number } | null;
 
@@ -29,6 +39,7 @@ export function Home() {
   }, [q, run, h, lastDay]);
   const navSeries = run.nav.map((p) => p.v);
   const startNav = 100;
+  const [boardKey, setBoardKey] = useState(0);
 
   return (
     <main>
@@ -57,12 +68,13 @@ export function Home() {
           </div>
         </div>
         <div className="mt-8">
-          <Line series={[navSeries, backtest(h, { SPY: 1 })]} labels={[h.days[POLICY.window], h.days[lastDay]]} names={["Ballast agent", "SPY alone"]} height={260} colors={["#1e4a42", "#b5832a"]} />
+          <Line days={h.days.slice(POLICY.window)} series={[navSeries, backtest(h, { SPY: 1 })]} labels={[h.days[POLICY.window], h.days[lastDay]]} names={["Ballast agent", "SPY alone"]} height={260} colors={["#1e4a42", "#b5832a"]} />
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <a href="#desk" className="bg-ink px-6 py-4 text-[15px] font-medium text-paper hover:bg-sea">Buy the basket · No deposit needed</a>
-          <Link href="/verify" className="px-2 py-4 text-[15px] font-medium underline decoration-ink/30 hover:text-sea">Verify every decision →</Link>
+          <Link href="/verify" className="px-2 py-4 text-[15px] font-medium underline decoration-ink/30 hover:text-sea">Verify every decision</Link>
         </div>
+        <CaLine />
       </section>
 
       {/* TAPE */}
@@ -89,7 +101,8 @@ export function Home() {
         </p>
       </section>
 
-      <Playground h={h} agentNav={navSeries} />
+      <Playground h={h} agentNav={navSeries} onPosted={() => setBoardKey((k) => k + 1)} />
+      <Board k={boardKey} agent={navSeries[navSeries.length - 1] - 100} />
       <Rules run={run} />
       <Calls h={h} run={run} sess={sess} />
       <Desk q={q} weights={run.weights} h={h} />
@@ -99,12 +112,22 @@ export function Home() {
   );
 }
 
-function Playground({ h, agentNav }: { h: ReturnType<typeof useHistory>; agentNav: number[] }) {
+function Playground({ h, agentNav, onPosted }: { h: ReturnType<typeof useHistory>; agentNav: number[]; onPosted: () => void }) {
   const [w, setW] = useState<Record<string, number>>(() => Object.fromEntries(SYMBOLS.map((s) => [s, 11])));
   useEffect(() => {
     const m = decodeMix(new URLSearchParams(location.search).get("mix"));
     if (m) setW(Object.fromEntries(SYMBOLS.map((s) => [s, m[s] ?? 0])));
   }, []);
+  const [name, setName] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [rank, setRank] = useState<number | null>(null);
+  const post = async () => {
+    setPosting(true);
+    try {
+      const r = await fetch("/api/mixes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mix: encodeMix(w), name }) }).then((x) => x.json());
+      if (r.rank) { setRank(r.rank); onPosted(); }
+    } finally { setPosting(false); }
+  };
   const share = () => {
     const url = `${location.origin}/m/${encodeMix(w)}`;
     const won = yours > agent;
@@ -143,11 +166,16 @@ function Playground({ h, agentNav }: { h: ReturnType<typeof useHistory>; agentNa
             <div><p className="label">Your mix</p><p className="display mt-1 text-[56px]" style={{ color: yours >= 0 ? "var(--ink)" : "var(--rust)" }}>{pct(yours)}</p></div>
             <div><p className="label">The agent</p><p className="display mt-1 text-[56px] text-sea">{pct(agent)}</p></div>
           </div>
-          <div className="mt-6"><Line series={[series, agentNav]} labels={[h.days[POLICY.window], h.days[h.days.length - 1]]} names={["Your mix", "Agent"]} colors={["#13221f", "#1e4a42"]} height={300} /></div>
+          <div className="mt-6"><Line days={h.days.slice(POLICY.window)} series={[series, agentNav]} labels={[h.days[POLICY.window], h.days[h.days.length - 1]]} names={["Your mix", "Agent"]} colors={["#13221f", "#1e4a42"]} height={300} /></div>
           <div className="mt-6 flex flex-wrap items-center gap-6">
             <button onClick={share} className="bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-sea">{yours > agent ? "I beat the agent · Share on X" : "Share my mix on X"}</button>
             <span className="text-[13px] text-ink-2">{yours > agent ? "Your mix is ahead. Post the card." : `The agent is ahead by ${(agent - yours).toFixed(2)} pts.`}</span>
           </div>
+          <form onSubmit={(e) => { e.preventDefault(); post(); }} className="mt-5 flex max-w-md items-end gap-3 border-b rule pb-2">
+            <input value={name} onChange={(e) => setName(e.target.value.slice(0, 24))} placeholder="Your name or @handle" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-ink-3" />
+            <button disabled={posting} className="label shrink-0 py-2 hover:text-sea" style={{ color: "var(--ink)" }}>{posting ? "Scoring…" : "Post to the board"}</button>
+          </form>
+          {rank && <p className="mt-2 text-[13px] text-sea">Ranked #{rank} on the board.</p>}
           <p className="mt-4 max-w-xl text-[13px] text-ink-3">Buy-and-hold of your weights from the same start, priced on the same Chainlink daily closes the agent used. Past closes, not a promise.</p>
         </div>
       </div>
@@ -259,6 +287,7 @@ function Stack() {
     ["Live Chainlink prices in the browser", true, "multicall to Robinhood Chain from your device"],
     ["Agent journal, hash-chained", true, "recomputed from on-chain rounds on /verify"],
     ["Paper desk", true, "no deposit, stored in this browser"],
+    ["Beat-the-agent board", true, "mixes scored on the server, shareable X card"],
     ["npx ballast · llms.txt", true, "agents and terminals read the same data"],
     ["Real USDG buys", false, "v4 routing, after audit"],
     ["Journal hashes anchored on-chain", false, "one tx per rebalance"],
@@ -277,7 +306,7 @@ function Stack() {
       </div>
       <div className="mt-16 grid gap-6 md:grid-cols-2">
         <pre className="overflow-x-auto bg-paper-2 p-6 text-[14px] leading-relaxed" style={{ fontFamily: "inherit" }}>{`npx github:bigrceo/ballast-rh\n\n→ live NAV, weights and the latest\n  journal hash, read from the chain`}</pre>
-        <div className="p-2 text-[15px] leading-relaxed text-ink-2">Built for Robinhood Chain next to the lending, yield and options agents growing around stock tokens and USDG. Ballast is the piece that holds the basket for you, and shows its work.</div>
+        <div className="p-2 text-[15px] leading-relaxed text-ink-2">Agents can read the same data: <a className="underline" href="/llms.txt">/llms.txt</a> describes the policy, the feeds and the <a className="underline" href="/api/history">/api/history</a> endpoint.</div>
       </div>
     </section>
   );
@@ -305,14 +334,54 @@ function Calls({ h, run, sess }: { h: ReturnType<typeof useHistory>; run: Return
         </div>
         <div className="divide-y divide-ink/10 border-y rule self-start">
           {[...calls].reverse().map((c) => (
-            <div key={c.n} className="grid grid-cols-[70px_1fr_90px_90px_70px] items-baseline gap-2 py-3.5 text-[14px]">
+            <div key={c.n} className="grid grid-cols-[56px_1fr_80px_60px] md:grid-cols-[70px_1fr_90px_90px_70px] items-baseline gap-2 py-3.5 text-[14px]">
               <span className="display text-[22px]">№ {c.n}</span>
               <span className="text-ink-2">{c.from} → {c.open ? "now" : c.to}</span>
               <span className="text-right">{pct(c.agent)}</span>
-              <span className="text-right text-ink-3">{pct(c.spy)}</span>
+              <span className="hidden text-right text-ink-3 md:inline">{pct(c.spy)}</span>
               <span className="label text-right" style={{ color: c.open ? "var(--ink-3)" : c.won ? "var(--sea)" : "var(--rust)" }}>{c.open ? "Open" : c.won ? "Won" : "Lost"}</span>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type Row = { mix: string; name: string; ret: number; tries: number };
+function Board({ k, agent }: { k: number; agent: number }) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [total, setTotal] = useState(0);
+  useEffect(() => {
+    fetch("/api/mixes", { cache: "no-store" }).then((r) => r.json()).then((d) => { setRows(d.rows ?? []); setTotal(d.total ?? 0); }).catch(() => setRows([]));
+  }, [k]);
+  if (!rows) return null;
+  const above = rows.filter((r) => r.ret > agent);
+  const below = rows.filter((r) => r.ret <= agent);
+  const Item = ({ r, i }: { r: Row; i: number }) => (
+    <Link href={`/?mix=${r.mix}#playground`} scroll className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 py-3.5 hover:bg-paper-2/50">
+      <span className="text-[13px] text-ink-3">{i}</span>
+      <span className="min-w-0"><span className="text-[15px] font-medium">{r.name}</span><span className="ml-3 hidden text-[12px] text-ink-3 md:inline">{r.mix.replaceAll("-", " ")}</span></span>
+      <span className="text-[15px]" style={{ color: r.ret >= 0 ? "var(--ink)" : "var(--rust)" }}>{pct(r.ret)}</span>
+    </Link>
+  );
+  return (
+    <section className="mx-auto max-w-[1240px] px-5 pt-24 md:px-10">
+      <div className="grid gap-12 md:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p className="label">The board</p>
+          <h2 className="display mt-4 text-[44px] md:text-[64px]">{above.length ? <>{above.length} {above.length === 1 ? "mix is" : "mixes are"} <em className="text-sea">ahead</em> of the agent.</> : <>Nobody has beaten <em className="text-sea">the agent</em> yet.</>}</h2>
+          <p className="mt-4 text-[14px] text-ink-2">{total} mixes posted. Each one is scored on the server from the same on-chain closes, not from what the browser sends.</p>
+        </div>
+        <div className="divide-y divide-ink/10 border-y rule">
+          {above.map((r, i) => <Item key={r.mix} r={r} i={i + 1} />)}
+          <div className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 bg-ink px-3 py-3.5 text-paper">
+            <span className="text-[13px] text-paper/60">{above.length + 1}</span>
+            <span className="text-[15px] font-medium">The Ballast agent</span>
+            <span className="text-[15px]">{pct(agent)}</span>
+          </div>
+          {below.slice(0, 8).map((r, i) => <Item key={r.mix} r={r} i={above.length + i + 2} />)}
+          {rows.length === 0 && <p className="py-4 text-[14px] text-ink-3">Be the first to post a mix.</p>}
         </div>
       </div>
     </section>

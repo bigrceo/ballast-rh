@@ -2,10 +2,32 @@
   "name": "ballast-rh",
   "version": "0.1.0",
   "description": "Ballast: an agent-run basket of tokenized US stocks on Robinhood Chain, settled in USDG.",
-  "bin": { "ballast": "bin/ballast.mjs" },
-  "files": ["bin"],
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "typecheck": "tsc --noEmit" },
-  "dependencies": { "next": "16.3.5", "react": "19.2.8", "react-dom": "19.2.8", "viem": "^2.56.8" },
-  "devDependencies": { "@tailwindcss/postcss": "^4", "tailwindcss": "^4", "@types/node": "^20", "@types/react": "^19", "@types/react-dom": "^19", "typescript": "^5" },
+  "bin": {
+    "ballast": "bin/ballast.mjs"
+  },
+  "files": [
+    "bin"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.3.5",
+    "postgres": "^4.1.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "viem": "^2.56.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
   "license": "MIT"
 }
