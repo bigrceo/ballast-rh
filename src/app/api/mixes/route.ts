@@ -12,7 +12,7 @@ export async function GET() {
   if (!sql) return Response.json({ rows: [], live: false });
   const rows = await sql`select mix, name, ret, agent, tries from bl_mixes order by ret desc limit 25`;
   const [{ n }] = await sql`select count(*)::int as n from bl_mixes`;
-  return Response.json({ rows, total: n, live: true }, { headers: { "cache-control": "public, s-maxage=20" } });
+  return Response.json({ rows, total: n, live: true }, { headers: { "cache-control": "no-store" } });
 }
 
 export async function POST(req: Request) {
@@ -33,5 +33,6 @@ export async function POST(req: Request) {
   await sql`insert into bl_mixes (mix, name, ret, agent, days) values (${mix}, ${name}, ${ret}, ${agent}, ${h.days[h.days.length - 1]})
     on conflict (mix) do update set tries = bl_mixes.tries + 1, ret = excluded.ret, agent = excluded.agent, days = excluded.days, updated_at = now()`;
   const [{ rank }] = await sql`select count(*)::int + 1 as rank from bl_mixes where ret > ${ret}`;
-  return Response.json({ mix, ret, agent, rank });
+  // The agent holds a seat on the board: it counts when it is ahead.
+  return Response.json({ mix, ret, agent, rank: rank + (agent > ret ? 1 : 0), beat: ret > agent });
 }

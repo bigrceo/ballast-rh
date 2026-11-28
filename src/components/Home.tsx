@@ -175,7 +175,7 @@ function Playground({ h, agentNav, onPosted }: { h: ReturnType<typeof useHistory
             <input value={name} onChange={(e) => setName(e.target.value.slice(0, 24))} placeholder="Your name or @handle" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-ink-3" />
             <button disabled={posting} className="label shrink-0 py-2 hover:text-sea" style={{ color: "var(--ink)" }}>{posting ? "Scoring…" : "Post to the board"}</button>
           </form>
-          {rank && <p className="mt-2 text-[13px] text-sea">Ranked #{rank} on the board.</p>}
+          {rank && <p className="mt-2 text-[13px] text-sea">Ranked #{rank} on the board, agent included.</p>}
           <p className="mt-4 max-w-xl text-[13px] text-ink-3">Buy-and-hold of your weights from the same start, priced on the same Chainlink daily closes the agent used. Past closes, not a promise.</p>
         </div>
       </div>
