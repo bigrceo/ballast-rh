@@ -30,7 +30,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr] md:px-10">
         <div>
           <p className="display flex items-center gap-3 text-[32px]"><img src="/icon.svg" width={36} height={36} alt="" />ballast</p>
-          <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-ink-2">An agent-run basket of tokenized US stocks on Robinhood Chain, settled in USDG. Not investment advice. Paper mode by default; real mode is beta and signed by your own wallet.</p>
+          <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-ink-2">An agent-run basket of tokenized US stocks on Robinhood Chain, settled in USDG. Not investment advice. Paper mode by default; real mode is signed by your own wallet.</p>
         </div>
         <div className="space-y-2 text-[14px]">
           <p className="label mb-3">Build</p>

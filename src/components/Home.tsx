@@ -292,7 +292,7 @@ function Desk({ q, weights, h }: { q: ReturnType<typeof useLivePrices>["q"]; wei
         <div className="rounded-2xl border rule bg-paper p-7 text-ink">
           <div className="flex gap-6 border-b rule text-[14px] font-medium">
             <button onClick={() => setMode("paper")} className={`-mb-px border-b-2 pb-3 ${mode === "paper" ? "border-ink" : "border-transparent text-ink-3"}`}>Paper</button>
-            <button onClick={() => setMode("usdg")} className={`-mb-px border-b-2 pb-3 ${mode === "usdg" ? "border-ink" : "border-transparent text-ink-3"}`}>Real · Beta</button>
+            <button onClick={() => setMode("usdg")} className={`-mb-px border-b-2 pb-3 ${mode === "usdg" ? "border-ink" : "border-transparent text-ink-3"}`}>Real</button>
           </div>
           {mode === "paper" ? (
             <>
@@ -322,7 +322,7 @@ function Stack() {
     ["Paper desk", true, "no deposit, stored in this browser", "usdg"],
     ["Beat-the-agent board", true, "mixes scored on the server, shareable X card", "x"],
     ["npx ballast · llms.txt", true, "agents and terminals read the same data", "github"],
-    ["Real buys and wallet rebalance, ETH or USDG", "beta", "your wallet signs every swap on Uniswap v4; $2,000 cap per buy", "uniswap"],
+    ["Real buys and wallet rebalance, ETH or USDG", true, "your wallet signs every swap on Uniswap v4; $2,000 cap per buy", "uniswap"],
     ["Journal hashes anchored on-chain", false, "one tx per rebalance, needs an agent wallet with gas", "robinhood"],
   ];
   return (

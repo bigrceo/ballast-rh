@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     if (!(amt > 0)) return Response.json({ error: "Enter an amount." }, { status: 400 });
     const eth = await ethUsd();
     const usd = pay === "ETH" ? amt * eth : amt;
-    if (usd > MAX_USD) return Response.json({ error: `Beta cap: $${MAX_USD} per buy.` }, { status: 400 });
+    if (usd > MAX_USD) return Response.json({ error: `Cap: $${MAX_USD} per buy.` }, { status: 400 });
     if (usd < 5) return Response.json({ error: "Minimum $5, so each of the nine swaps is worth its gas." }, { status: 400 });
     const amountIn = pay === "ETH" ? parseEther(String(amt)) : parseUnits(String(amt), 6);
     return Response.json({ ...(await planBuy(b.user as Hex, pay, amountIn, w, slip, usd)), usd, ethUsd: eth });

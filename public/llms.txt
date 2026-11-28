@@ -32,8 +32,7 @@ Entry hash = keccak256(JSON{n,day,rounds,prices,before,target,turnover,nav,reaso
 - QQQ 0xD5f3879160bc7c32ebb4dC785F8a4F505888de68 0x80901d846d5D7B030F26B480776EE3b29374C2ae
 
 ## Status
-Live: on-chain prices, agent journal, /verify, paper desk, board, CLI.
-Beta: real buys and wallet rebalance with ETH or USDG ($2,000 cap per buy).
+Live: on-chain prices, agent journal, /verify, paper desk, board, CLI, real buys and wallet rebalance with ETH or USDG ($2,000 cap per buy).
 Soon: on-chain anchoring of journal hashes.
 
 ## CLI

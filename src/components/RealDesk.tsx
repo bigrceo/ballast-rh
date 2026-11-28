@@ -146,7 +146,7 @@ export function RealDesk() {
         <>
           <label className="mt-4 flex items-start gap-2.5 text-[12px] leading-relaxed text-ink-2">
             <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-0.5 accent-[var(--sea)]" />
-            Real swaps, real money, beta software. Stock tokens can lose value, and each swap reverts if the price moves more than {(plan.slippageBps / 100).toFixed(1)}%.
+            Real swaps, real money. Stock tokens can lose value, and each swap reverts if the price moves more than {(plan.slippageBps / 100).toFixed(1)}%.
           </label>
           <button onClick={execute} disabled={run.state === "signing"} className="btn mt-3 w-full py-4 text-[15px] disabled:opacity-50">{run.state === "signing" ? `Signing… ${run.done}/${plan.steps.length}` : `Sign ${plan.steps.length} transaction${plan.steps.length > 1 ? "s" : ""}`}</button>
           <p className="mt-2 text-[11.5px] text-ink-3">Wallets that support batching (EIP-5792) ask once. Others ask per swap.</p>
