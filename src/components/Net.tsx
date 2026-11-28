@@ -19,7 +19,7 @@ export function Net({ weights }: { weights: Record<string, number> }) {
       t += still ? 0 : 0.006;
       x.clearRect(0, 0, W, H);
       const narrow = W < 900 * dpr;
-      const cx = narrow ? W * 0.5 : W * 0.66, cy = H * (narrow ? 0.5 : 0.52);
+      const cx = narrow ? W * 0.5 : W * 0.575, cy = H * (narrow ? 0.5 : 0.52);
       // field
       for (let r = 0; r < 30; r++) for (let k = 0; k < 80; k++) {
         const u = k / 79 - 0.5, v = r / 29, z = 0.35 + v * 0.9;
@@ -28,7 +28,7 @@ export function Net({ weights }: { weights: Record<string, number> }) {
         x.fillRect(cx + u * W * 1.3 * z, H * 0.45 + v * H * 0.6 - h * z, 2 * dpr * z, 2 * dpr * z);
       }
       const ent = Object.entries(wRef.current);
-      const R = Math.min(W * (narrow ? 0.36 : 0.15), H * 0.3);
+      const R = Math.min(W * (narrow ? 0.36 : 0.085), H * 0.3);
       ent.forEach(([s, w], i) => {
         const a = -Math.PI / 2 + (i / ent.length) * Math.PI * 2 + Math.sin(t + i) * 0.04;
         const nx = cx + Math.cos(a) * R * 1.25, ny = cy + Math.sin(a) * R;
@@ -43,10 +43,8 @@ export function Net({ weights }: { weights: Record<string, number> }) {
         g.addColorStop(0, "rgba(167,139,250,.35)"); g.addColorStop(1, "rgba(167,139,250,0)");
         x.fillStyle = g; x.beginPath(); x.arc(nx, ny, rr * 2.6, 0, 7); x.fill();
         x.fillStyle = "#a78bfa"; x.beginPath(); x.arc(nx, ny, rr * 0.55, 0, 7); x.fill();
-        x.fillStyle = "#eceaf4"; x.font = `600 ${11 * dpr}px Inter, sans-serif`;
-        const right = Math.cos(a) >= -0.1;
-        x.textAlign = right ? "left" : "right";
-        x.fillText(`${s} ${(w * 100).toFixed(1)}%`, nx + (right ? 1 : -1) * (rr * 0.55 + 8 * dpr), ny + 4 * dpr);
+        x.fillStyle = "rgba(236,234,244,.75)"; x.font = `600 ${10 * dpr}px Inter, sans-serif`; x.textAlign = "center";
+        x.fillText(s, nx, ny + rr * 0.55 + 14 * dpr);
       });
       x.textAlign = "left";
       const g = x.createRadialGradient(cx, cy, 0, cx, cy, 46 * dpr);
