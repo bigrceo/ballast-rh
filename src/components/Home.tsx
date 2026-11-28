@@ -49,8 +49,8 @@ export function Home() {
     <main>
       {/* HERO */}
       <section className="relative overflow-hidden border-b rule">
-        <div className="pointer-events-none absolute inset-0 opacity-60 md:opacity-100"><Net weights={run.weights} /></div>
-        <div className="relative mx-auto grid max-w-[1320px] gap-10 px-5 pb-24 pt-14 md:grid-cols-[1fr_340px] md:px-10 md:pb-28 md:pt-20">
+        <div className="pointer-events-none absolute inset-0 hidden lg:block"><Net weights={run.weights} /></div>
+        <div className="relative mx-auto grid max-w-[1320px] gap-10 px-5 pb-24 pt-14 lg:grid-cols-[1fr_340px] md:px-10 md:pb-28 md:pt-20">
           <div className="max-w-[620px]">
             <p className="label" style={{ color: "var(--sea)" }}>Robinhood Chain 4663 · Chainlink · USDG</p>
             <h1 className="display mt-6 text-[50px] md:text-[84px]">An agent-run stock basket. <em>Every rebalance on the record.</em></h1>
