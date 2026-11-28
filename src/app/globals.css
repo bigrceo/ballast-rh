@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #ece6d9;
+  --paper-2: #e3dccc;
+  --ink: #13221f;
+  --ink-2: #4a5753;
+  --ink-3: #7d8681;
+  --sea: #1e4a42;
+  --brass: #b5832a;
+  --rust: #a8432f;
+  --rule: #13221f1f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-sea: var(--sea);
+  --color-brass: var(--brass);
+  --color-rust: var(--rust);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+}
+
+html { background: var(--paper); color: var(--ink); }
+body { font-family: var(--font-inter), system-ui, sans-serif; font-feature-settings: "tnum" 1, "ss01" 1; }
+.label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); }
+.display { font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.95; }
+.rule { border-color: var(--rule); }
+.grain { background-image: radial-gradient(#13221f0d 1px, transparent 1px); background-size: 3px 3px; }
+input[type="range"] { accent-color: var(--sea); }
+a { text-underline-offset: 3px; }
+::selection { background: var(--brass); color: var(--paper); }
