@@ -6,6 +6,7 @@ import { client, explorerAddress, FEED_ABI, FEED_DECIMALS } from "@/lib/chain";
 import { useHistory } from "@/lib/live";
 import { short } from "@/lib/fmt";
 import { Status } from "./Chrome";
+import { Brand, Logo } from "./Logos";
 
 type Check = { state: "idle" | "running" | "ok" | "fail"; note?: string };
 
@@ -40,7 +41,7 @@ export function Verify() {
       <h1 className="display mt-6 max-w-4xl text-[52px] md:text-[96px]">Don’t trust the agent. <em className="text-sea">Re-run it.</em></h1>
       <div className="mt-10 grid gap-12 md:grid-cols-2">
         <div className="space-y-4 text-[16px] leading-relaxed text-ink-2">
-          <p>Each journal entry names the exact Chainlink round it priced from, for every stock. This page re-reads those rounds from Robinhood Chain in your browser, re-runs policy <span className="text-ink">{POLICY.version}</span> and recomputes the keccak-256 hash of every decision. Each hash includes the previous one, so editing any past entry breaks every entry after it.</p>
+          <p>Each journal entry names the exact <Brand name="Chainlink" size={14} /> round it priced from, for every stock. This page re-reads those rounds from <Brand name="Robinhood Chain" logo="robinhood" size={14} /> in your browser, re-runs policy <span className="text-ink">{POLICY.version}</span> and recomputes the keccak-256 hash of every decision. Each hash includes the previous one, so editing any past entry breaks every entry after it.</p>
           <p>The code that runs here is the code that wrote the journal: <a className="underline" href="https://github.com/bigrceo/ballast-rh/blob/main/src/lib/agent.ts">src/lib/agent.ts</a>.</p>
         </div>
         <div className="border-t rule pt-5">
@@ -67,7 +68,7 @@ export function Verify() {
                 <div className="mt-4 grid grid-cols-3 gap-x-6 gap-y-1.5 text-[12px] md:grid-cols-5">
                   {SYMBOLS.map((s) => (
                     <a key={s} href={explorerAddress(feedOf[s]) + "?tab=read_contract"} target="_blank" rel="noreferrer" className="hover:text-sea" title={`round ${e.rounds[s]}`}>
-                      <span className="font-semibold">{s}</span> <span className="text-ink-3">{(e.before[s] * 100).toFixed(1)}→</span>{(e.target[s] * 100).toFixed(1)}%
+                      <span className="inline-flex items-center gap-1 font-semibold"><Logo name={s} size={12} />{s}</span> <span className="text-ink-3">{(e.before[s] * 100).toFixed(1)}→</span>{(e.target[s] * 100).toFixed(1)}%
                     </a>
                   ))}
                 </div>

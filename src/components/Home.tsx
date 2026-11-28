@@ -10,11 +10,13 @@ import { explorerAddress } from "@/lib/chain";
 import { pct, short, usd } from "@/lib/fmt";
 import { Line } from "./Chart";
 import { Net } from "./Net";
+import { Brand, Logo } from "./Logos";
+import { RealDesk } from "./RealDesk";
 import { CA, Status } from "./Chrome";
 
 function CaLine() {
   const [ok, setOk] = useState(false);
-  if (!CA) return <p className="mt-4 text-[13px] text-ink-3"><span className="label">$BALLAST</span>&nbsp;&nbsp;CA soon. Launching on Pons.</p>;
+  if (!CA) return <p className="mt-4 text-[13px] text-ink-3"><span className="label">$BALLAST</span>&nbsp;&nbsp;CA soon. Launching on <Brand name="Pons" size={13} />.</p>;
   return (
     <button onClick={() => { navigator.clipboard?.writeText(CA); setOk(true); setTimeout(() => setOk(false), 1500); }} className="mt-4 block max-w-full truncate text-left text-[13px] text-ink-2 hover:text-sea">
       <span className="label">$BALLAST CA</span>&nbsp;&nbsp;{CA}&nbsp;&nbsp;<span className="label" style={{ color: ok ? "var(--sea)" : "var(--ink-3)" }}>{ok ? "Copied" : "Copy"}</span>
@@ -52,7 +54,7 @@ export function Home() {
         <div className="pointer-events-none absolute inset-0 hidden lg:block"><Net weights={run.weights} /></div>
         <div className="relative mx-auto grid max-w-[1320px] gap-10 px-5 pb-24 pt-14 lg:grid-cols-[1fr_340px] md:px-10 md:pb-28 md:pt-20">
           <div className="max-w-[620px]">
-            <p className="label" style={{ color: "var(--sea)" }}>Robinhood Chain 4663 · Chainlink · USDG</p>
+            <p className="label flex flex-wrap items-center gap-x-4 gap-y-2" style={{ color: "var(--sea)" }}><Brand name="Robinhood Chain 4663" logo="robinhood" size={13} /><Brand name="Chainlink" size={13} /><Brand name="USDG" size={13} /><Brand name="Uniswap v4" logo="uniswap" size={13} /></p>
             <h1 className="display mt-6 text-[50px] md:text-[84px]">An agent-run stock basket. <em>Every rebalance on the record.</em></h1>
             <p className="mt-6 max-w-[500px] text-[16px] leading-relaxed text-ink-2">Nine stock tokens in one click. A rules-based agent rebalances at the US close, and each decision is hash-chained to the Chainlink rounds it read. Re-run it in your browser.</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -73,8 +75,8 @@ export function Home() {
               {[...SYMBOLS].sort((a, b) => run.weights[b] - run.weights[a]).map((s) => {
                 const tgt = run.journal[run.journal.length - 1].target[s];
                 return (
-                  <div key={s} className="grid grid-cols-[48px_1fr_44px] items-center gap-2.5 text-[12px]">
-                    <span>{s}</span>
+                  <div key={s} className="grid grid-cols-[64px_1fr_44px] items-center gap-2.5 text-[12px]">
+                    <span className="flex items-center gap-1.5"><Logo name={s} size={13} />{s}</span>
                     <span className="relative block h-1 rounded bg-white/10">
                       <span className="absolute inset-y-0 left-0 rounded bg-sea" style={{ width: `${Math.min(100, (run.weights[s] / 0.22) * 100)}%` }} />
                       <span className="absolute -top-[3px] h-2.5 w-px bg-ink" style={{ left: `${Math.min(100, (tgt / 0.22) * 100)}%` }} />
@@ -100,13 +102,13 @@ export function Home() {
       <div className="border-b rule">
         <div className="mx-auto grid max-w-[1320px] grid-cols-2 px-5 md:grid-cols-5 md:px-10">
           {[
-            ["9", "Chainlink feeds read live"],
+            ["9", "Chainlink feeds read live", "chainlink"],
             [`${run.journal.length} / ${run.journal.length}`, "decisions re-checkable on-chain"],
             [`${callsWon} / ${callsClosed}`, "calls beat SPY"],
             [`${run.checks}`, "US closes checked"],
-            ["npx", "github:bigrceo/ballast-rh"],
-          ].map(([a, b], i) => (
-            <div key={b} className={`py-5 ${i ? "md:border-l md:pl-5" : ""} rule`}><p className="display text-[26px]">{a}</p><p className="text-[12.5px] text-ink-2">{b}</p></div>
+            ["npx", "github:bigrceo/ballast-rh", "github"],
+          ].map(([a, b, lg], i) => (
+            <div key={b} className={`py-5 ${i ? "md:border-l md:pl-5" : ""} rule`}><p className="display flex items-center gap-2 text-[26px]">{lg && <Logo name={lg} size={20} />}{a}</p><p className="text-[12.5px] text-ink-2">{b}</p></div>
           ))}
         </div>
       </div>
@@ -122,7 +124,7 @@ export function Home() {
               const prev = h.closes[a.symbol][lastDay - 1]?.p ?? close;
               return (
                 <a key={a.symbol} href={explorerAddress(a.feed)} target="_blank" rel="noreferrer" className="group block px-6 py-5 first:pl-0 hover:bg-paper">
-                  <p className="label">{a.symbol}</p>
+                  <p className="label flex items-center gap-2"><Logo name={a.symbol} size={16} />{a.symbol}</p>
                   <p className="mt-1 text-[20px] font-medium">{usd(p)}</p>
                   <p className="text-[12px]" style={{ color: p >= prev ? "var(--sea)" : "var(--rust)" }}>{pct(((p - prev) / prev) * 100)} <span className="text-ink-3">· {(run.weights[a.symbol] * 100).toFixed(1)}%</span></p>
                 </a>
@@ -131,7 +133,7 @@ export function Home() {
           </div>
         </div>
         <p className="mx-auto max-w-[1240px] px-5 pb-4 text-[12px] text-ink-3 md:px-10">
-          {q ? <>Read from Chainlink feeds at block {block?.toString()} via a public Robinhood Chain RPC, refreshed every 20 s. Click a ticker to open its feed on Blockscout.</> : err ? "RPC unreachable, showing last close." : "Reading feeds…"}
+          {q ? <>Read from <Brand name="Chainlink" size={12} /> feeds at block {block?.toString()} via a public <Brand name="Robinhood Chain" logo="robinhood" size={12} /> RPC, refreshed every 20 s. Click a ticker to open its feed on <Brand name="Blockscout" size={12} />.</> : err ? "RPC unreachable, showing last close." : "Reading feeds…"}
         </p>
       </section>
 
@@ -176,7 +178,7 @@ function Playground({ h, agentNav, onPosted }: { h: ReturnType<typeof useHistory
   return (
     <section id="playground" className="mx-auto max-w-[1240px] px-5 pt-32 md:px-10">
       <p className="label">Playground</p>
-      <h2 className="display mt-4 max-w-3xl text-[44px] md:text-[72px]">Bend the basket. Watch the past answer.</h2>
+      <h2 className="display mt-4 max-w-3xl text-[44px] md:text-[72px]">Bend the basket. <em>Beat the agent.</em></h2>
       <div className="mt-14 grid gap-14 md:grid-cols-[360px_1fr]">
         <div>
           <div className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium">
@@ -187,8 +189,8 @@ function Playground({ h, agentNav, onPosted }: { h: ReturnType<typeof useHistory
           </div>
           <div className="space-y-4">
             {ASSETS.map((a) => (
-              <label key={a.symbol} className="grid grid-cols-[64px_1fr_44px] items-center gap-3">
-                <span className="label" style={{ color: "var(--ink)" }}>{a.symbol}</span>
+              <label key={a.symbol} className="grid grid-cols-[84px_1fr_44px] items-center gap-3">
+                <span className="label flex items-center gap-2" style={{ color: "var(--ink)" }}><Logo name={a.symbol} size={16} />{a.symbol}</span>
                 <input type="range" min={0} max={100} value={w[a.symbol]} onChange={(e) => setW({ ...w, [a.symbol]: Number(e.target.value) })} />
                 <span className="text-right text-[13px] text-ink-2">{Math.round((w[a.symbol] / tot) * 100)}%</span>
               </label>
@@ -277,8 +279,8 @@ function Desk({ q, weights, h }: { q: ReturnType<typeof useLivePrices>["q"]; wei
       <div className="mx-auto grid max-w-[1240px] gap-14 px-5 py-24 md:grid-cols-[1fr_440px] md:px-10">
         <div>
           <p className="label" >The desk</p>
-          <h2 className="display mt-4 text-[48px] md:text-[80px]">One click. <em className="text-sea">Nine</em> stocks.</h2>
-          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink-2">Paper mode buys the agent’s current weights at the live on-chain price and tracks your position in this browser. No wallet, no deposit.</p>
+          <h2 className="display mt-4 text-[48px] md:text-[80px]">One click. <em>Nine</em> stocks.</h2>
+          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink-2">Paper mode buys the agent’s weights at the live on-chain price, with no wallet and no deposit. Real mode buys the nine stock tokens straight into your own wallet with ETH or USDG, one swap each on Uniswap v4, and rebalances your wallet to the agent in one click.</p>
           {paper && (
             <div className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-paper/15 pt-6">
               <div><p className="label" >Put in</p><p className="mt-1 text-[22px]">{usd(paper.cost, 0)}</p></div>
@@ -290,25 +292,22 @@ function Desk({ q, weights, h }: { q: ReturnType<typeof useLivePrices>["q"]; wei
         <div className="rounded-2xl border rule bg-paper p-7 text-ink">
           <div className="flex gap-6 border-b rule text-[14px] font-medium">
             <button onClick={() => setMode("paper")} className={`-mb-px border-b-2 pb-3 ${mode === "paper" ? "border-ink" : "border-transparent text-ink-3"}`}>Paper</button>
-            <button onClick={() => setMode("usdg")} className={`-mb-px border-b-2 pb-3 ${mode === "usdg" ? "border-ink" : "border-transparent text-ink-3"}`}>USDG</button>
+            <button onClick={() => setMode("usdg")} className={`-mb-px border-b-2 pb-3 ${mode === "usdg" ? "border-ink" : "border-transparent text-ink-3"}`}>Real · Beta</button>
           </div>
           {mode === "paper" ? (
             <>
-              <p className="label mt-6">Amount, paper USDG</p>
+              <p className="label mt-6 flex items-center gap-2">Amount, paper <Brand name="USDG" size={12} /></p>
               <input type="number" min={10} value={amt} onChange={(e) => setAmt(Math.max(0, Number(e.target.value)))} className="display mt-2 w-full border-b rule bg-transparent pb-2 text-[56px] outline-none" />
               <div className="mt-5 space-y-1.5 text-[13px]">
                 {SYMBOLS.map((s) => (
-                  <div key={s} className="flex justify-between"><span className="text-ink-2">{s} · {(weights[s] * 100).toFixed(1)}%</span><span>{((weights[s] * amt) / px(s)).toFixed(4)} @ {usd(px(s))}</span></div>
+                  <div key={s} className="flex justify-between"><span className="flex items-center gap-2 text-ink-2"><Logo name={s} size={14} />{s} · {(weights[s] * 100).toFixed(1)}%</span><span>{((weights[s] * amt) / px(s)).toFixed(4)} @ {usd(px(s))}</span></div>
                 ))}
               </div>
               <button onClick={buy} disabled={amt <= 0} className="mt-7 w-full btn py-4 text-[15px]  disabled:opacity-40">Buy the basket · No deposit needed</button>
               {paper && <button onClick={reset} className="mt-3 w-full text-[12px] text-ink-3 underline">Reset paper position</button>}
             </>
           ) : (
-            <div className="py-8">
-              <Status live={false}>Real USDG buys · Soon</Status>
-              <p className="mt-5 text-[15px] leading-relaxed text-ink-2">Real buys will swap USDG into each stock token through the Uniswap v4 pools on Robinhood Chain, in one transaction you sign. It stays switched off until it’s audited and routed end to end. Paper mode uses the same prices and weights.</p>
-            </div>
+            <RealDesk />
           )}
         </div>
       </div>
@@ -317,24 +316,24 @@ function Desk({ q, weights, h }: { q: ReturnType<typeof useLivePrices>["q"]; wei
 }
 
 function Stack() {
-  const rows: [string, boolean, string][] = [
-    ["Live Chainlink prices in the browser", true, "multicall to Robinhood Chain from your device"],
-    ["Agent journal, hash-chained", true, "recomputed from on-chain rounds on /verify"],
-    ["Paper desk", true, "no deposit, stored in this browser"],
-    ["Beat-the-agent board", true, "mixes scored on the server, shareable X card"],
-    ["npx ballast · llms.txt", true, "agents and terminals read the same data"],
-    ["Real USDG buys", false, "v4 routing, after audit"],
-    ["Journal hashes anchored on-chain", false, "one tx per rebalance"],
+  const rows: [string, boolean | "beta", string, string][] = [
+    ["Live Chainlink prices in the browser", true, "multicall to Robinhood Chain from your device", "chainlink"],
+    ["Agent journal, hash-chained", true, "recomputed from on-chain rounds on /verify", "blockscout"],
+    ["Paper desk", true, "no deposit, stored in this browser", "usdg"],
+    ["Beat-the-agent board", true, "mixes scored on the server, shareable X card", "x"],
+    ["npx ballast · llms.txt", true, "agents and terminals read the same data", "github"],
+    ["Real buys and wallet rebalance, ETH or USDG", "beta", "your wallet signs every swap on Uniswap v4; $2,000 cap per buy", "uniswap"],
+    ["Journal hashes anchored on-chain", false, "one tx per rebalance, needs an agent wallet with gas", "robinhood"],
   ];
   return (
     <section className="mx-auto max-w-[1240px] px-5 pt-32 md:px-10">
       <p className="label">What runs today</p>
       <div className="mt-8 divide-y divide-ink/10 border-y rule">
-        {rows.map(([t, live, d]) => (
+        {rows.map(([t, live, d, lg]) => (
           <div key={t} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr_160px] md:items-center">
-            <span className="display text-[26px]">{t}</span>
+            <span className="display flex items-center gap-3 text-[24px]"><Logo name={lg} size={22} />{t}</span>
             <span className="text-[14px] text-ink-2">{d}</span>
-            <span className="md:text-right"><Status live={live}>{live ? "Live" : "Soon"}</Status></span>
+            <span className="md:text-right"><Status live={live === true}>{live === true ? "Live" : live === "beta" ? "Beta" : "Soon"}</Status></span>
           </div>
         ))}
       </div>

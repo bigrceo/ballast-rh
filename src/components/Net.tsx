@@ -19,7 +19,7 @@ export function Net({ weights }: { weights: Record<string, number> }) {
       t += still ? 0 : 0.006;
       x.clearRect(0, 0, W, H);
       const narrow = W < 900 * dpr;
-      const cx = narrow ? W * 0.5 : W * 0.6, cy = H * (narrow ? 0.5 : 0.52);
+      const cx = narrow ? W * 0.5 : W * 0.66, cy = H * (narrow ? 0.5 : 0.52);
       // field
       for (let r = 0; r < 30; r++) for (let k = 0; k < 80; k++) {
         const u = k / 79 - 0.5, v = r / 29, z = 0.35 + v * 0.9;
@@ -28,7 +28,7 @@ export function Net({ weights }: { weights: Record<string, number> }) {
         x.fillRect(cx + u * W * 1.3 * z, H * 0.45 + v * H * 0.6 - h * z, 2 * dpr * z, 2 * dpr * z);
       }
       const ent = Object.entries(wRef.current);
-      const R = Math.min(W * (narrow ? 0.36 : 0.2), H * 0.34);
+      const R = Math.min(W * (narrow ? 0.36 : 0.15), H * 0.3);
       ent.forEach(([s, w], i) => {
         const a = -Math.PI / 2 + (i / ent.length) * Math.PI * 2 + Math.sin(t + i) * 0.04;
         const nx = cx + Math.cos(a) * R * 1.25, ny = cy + Math.sin(a) * R;

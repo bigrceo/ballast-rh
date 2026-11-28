@@ -9,6 +9,10 @@
 - Explorer: https://robinhoodchain.blockscout.com
 - Source: https://github.com/bigrceo/ballast-rh
 
+- POST /api/plan {user, mode:"buy"|"rebalance", pay:"ETH"|"USDG", amount} returns unsigned transactions (steps[]) for the user's wallet: one Uniswap v4 swap per stock through the Karat router 0x5b03ca37137feb729a9e4427c5683998b4ab09e3, each with a minimum output. Nothing is custodied.
+- GET /api/holdings?user=0x… returns the wallet's stock tokens, USD values, weights and the agent's targets.
+- GET /api/mixes returns the beat-the-agent board.
+
 ## Policy ballast-v1
 1. At each US close: 20-day volatility and 20-day momentum per asset.
 2. Target weight proportional to (1/vol) x (1 + momentum clamped to 15%), cap 22%, floor 4%.
@@ -28,8 +32,9 @@ Entry hash = keccak256(JSON{n,day,rounds,prices,before,target,turnover,nav,reaso
 - QQQ 0xD5f3879160bc7c32ebb4dC785F8a4F505888de68 0x80901d846d5D7B030F26B480776EE3b29374C2ae
 
 ## Status
-Live: on-chain prices, agent journal, /verify, paper desk, CLI.
-Soon: real USDG buys, on-chain anchoring of journal hashes.
+Live: on-chain prices, agent journal, /verify, paper desk, board, CLI.
+Beta: real buys and wallet rebalance with ETH or USDG ($2,000 cap per buy).
+Soon: on-chain anchoring of journal hashes.
 
 ## CLI
 npx github:bigrceo/ballast-rh
