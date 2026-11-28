@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ASSETS, SYMBOLS } from "@/lib/assets";
-import { backtest, POLICY, runAgent } from "@/lib/agent";
+import { backtest, POLICY, runAgent, scoreCalls, tape } from "@/lib/agent";
+import { decodeMix, encodeMix } from "@/lib/mix";
 import { useHistory, useLivePrices } from "@/lib/live";
 import { session } from "@/lib/market";
 import { explorerAddress } from "@/lib/chain";
@@ -90,6 +91,7 @@ export function Home() {
 
       <Playground h={h} agentNav={navSeries} />
       <Rules run={run} />
+      <Calls h={h} run={run} sess={sess} />
       <Desk q={q} weights={run.weights} h={h} />
       <Stack />
       {CA ? null : null}
@@ -99,6 +101,16 @@ export function Home() {
 
 function Playground({ h, agentNav }: { h: ReturnType<typeof useHistory>; agentNav: number[] }) {
   const [w, setW] = useState<Record<string, number>>(() => Object.fromEntries(SYMBOLS.map((s) => [s, 11])));
+  useEffect(() => {
+    const m = decodeMix(new URLSearchParams(location.search).get("mix"));
+    if (m) setW(Object.fromEntries(SYMBOLS.map((s) => [s, m[s] ?? 0])));
+  }, []);
+  const share = () => {
+    const url = `${location.origin}/m/${encodeMix(w)}`;
+    const won = yours > agent;
+    const text = won ? `My mix beat the Ballast agent: ${pct(yours)} vs ${pct(agent)}. Four lines of rules, beaten.` : `The Ballast agent beat my mix: ${pct(agent)} vs my ${pct(yours)}. Four lines of rules. Try it:`;
+    window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
+  };
   const series = useMemo(() => backtest(h, w), [h, w]);
   const tot = SYMBOLS.reduce((a, s) => a + w[s], 0) || 1;
   const yours = series[series.length - 1] - 100;
@@ -132,6 +144,10 @@ function Playground({ h, agentNav }: { h: ReturnType<typeof useHistory>; agentNa
             <div><p className="label">The agent</p><p className="display mt-1 text-[56px] text-sea">{pct(agent)}</p></div>
           </div>
           <div className="mt-6"><Line series={[series, agentNav]} labels={[h.days[POLICY.window], h.days[h.days.length - 1]]} names={["Your mix", "Agent"]} colors={["#13221f", "#1e4a42"]} height={300} /></div>
+          <div className="mt-6 flex flex-wrap items-center gap-6">
+            <button onClick={share} className="bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-sea">{yours > agent ? "I beat the agent · Share on X" : "Share my mix on X"}</button>
+            <span className="text-[13px] text-ink-2">{yours > agent ? "Your mix is ahead. Post the card." : `The agent is ahead by ${(agent - yours).toFixed(2)} pts.`}</span>
+          </div>
           <p className="mt-4 max-w-xl text-[13px] text-ink-3">Buy-and-hold of your weights from the same start, priced on the same Chainlink daily closes the agent used. Past closes, not a promise.</p>
         </div>
       </div>
@@ -164,7 +180,8 @@ function Rules({ run }: { run: ReturnType<typeof runAgent> }) {
             {last.map((e) => (
               <Link key={e.hash} href={`/verify#e${e.n}`} className="block py-5 hover:bg-paper-2/50">
                 <div className="flex items-baseline justify-between"><span className="display text-[26px]">№ {e.n} · {e.day}</span><span className="text-[12px] text-ink-3">turnover {(e.turnover * 100).toFixed(1)}%</span></div>
-                <p className="mt-1 text-[14px] text-ink-2">{e.reason}</p>
+                <p className="mt-1 text-[15px]">{tape(e)}</p>
+                <p className="mt-1 text-[13px] text-ink-3">Trigger: {e.reason}</p>
                 <p className="mt-2 text-[12px] text-ink-3">hash {short(e.hash)} · prev {short(e.prev)}</p>
               </Link>
             ))}
@@ -261,6 +278,42 @@ function Stack() {
       <div className="mt-16 grid gap-6 md:grid-cols-2">
         <pre className="overflow-x-auto bg-paper-2 p-6 text-[14px] leading-relaxed" style={{ fontFamily: "inherit" }}>{`npx github:bigrceo/ballast-rh\n\n→ live NAV, weights and the latest\n  journal hash, read from the chain`}</pre>
         <div className="p-2 text-[15px] leading-relaxed text-ink-2">Built for Robinhood Chain next to the lending, yield and options agents growing around stock tokens and USDG. Ballast is the piece that holds the basket for you, and shows its work.</div>
+      </div>
+    </section>
+  );
+}
+
+function Calls({ h, run, sess }: { h: ReturnType<typeof useHistory>; run: ReturnType<typeof runAgent>; sess: string }) {
+  const calls = scoreCalls(h, run, SYMBOLS);
+  const closed = calls.filter((c) => !c.open);
+  const won = closed.filter((c) => c.won).length;
+  const open = calls[calls.length - 1];
+  const top = Object.entries(run.journal[run.journal.length - 1].target).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return (
+    <section className="mx-auto max-w-[1240px] px-5 pt-32 md:px-10">
+      <div className="grid gap-16 md:grid-cols-[1fr_1.2fr]">
+        <div>
+          <p className="label">Scorecard</p>
+          <h2 className="display mt-4 text-[44px] md:text-[64px]">Every call, <em className="text-sea">scored</em> against SPY.</h2>
+          <p className="display mt-10 text-[120px] leading-none">{won}<span className="text-ink-3">/{closed.length}</span></p>
+          <p className="mt-2 text-[15px] text-ink-2">closed calls where the agent’s weights beat holding SPY until its next decision.</p>
+          <div className="mt-10 border-t rule pt-5">
+            <p className="label">{sess === "open" ? "Open call" : sess === "weekend" ? "Monday’s call · set at Friday’s close" : "Next session’s call"}</p>
+            <p className="display mt-2 text-[34px]">{top.map(([s, v]) => `${s} ${(v * 100).toFixed(0)}%`).join(" · ")}</p>
+            <p className="mt-2 text-[14px] text-ink-2">Live since {open.from}: agent {pct(open.agent)} vs SPY {pct(open.spy)}. Scored at each US close{sess === "weekend" ? ", starting Monday" : ""}.</p>
+          </div>
+        </div>
+        <div className="divide-y divide-ink/10 border-y rule self-start">
+          {[...calls].reverse().map((c) => (
+            <div key={c.n} className="grid grid-cols-[70px_1fr_90px_90px_70px] items-baseline gap-2 py-3.5 text-[14px]">
+              <span className="display text-[22px]">№ {c.n}</span>
+              <span className="text-ink-2">{c.from} → {c.open ? "now" : c.to}</span>
+              <span className="text-right">{pct(c.agent)}</span>
+              <span className="text-right text-ink-3">{pct(c.spy)}</span>
+              <span className="label text-right" style={{ color: c.open ? "var(--ink-3)" : c.won ? "var(--sea)" : "var(--rust)" }}>{c.open ? "Open" : c.won ? "Won" : "Lost"}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

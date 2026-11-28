@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { ASSETS, SYMBOLS } from "@/lib/assets";
-import { hashEntry, POLICY, runAgent, type Entry } from "@/lib/agent";
+import { hashEntry, POLICY, runAgent, tape, type Entry } from "@/lib/agent";
 import { client, explorerAddress, FEED_ABI, FEED_DECIMALS } from "@/lib/chain";
 import { useHistory } from "@/lib/live";
 import { short } from "@/lib/fmt";
@@ -63,7 +63,7 @@ export function Verify() {
                 <p className="mt-2 text-[13px] text-ink-3">NAV {e.nav.toFixed(2)} · turnover {(e.turnover * 100).toFixed(1)}%</p>
               </div>
               <div>
-                <p className="text-[16px]">{e.reason}</p>
+                <p className="text-[16px]">{tape(e)}</p><p className="mt-1 text-[13px] text-ink-3">Trigger: {e.reason}</p>
                 <div className="mt-4 grid grid-cols-3 gap-x-6 gap-y-1.5 text-[12px] md:grid-cols-5">
                   {SYMBOLS.map((s) => (
                     <a key={s} href={explorerAddress(feedOf[s]) + "?tab=read_contract"} target="_blank" rel="noreferrer" className="hover:text-sea" title={`round ${e.rounds[s]}`}>

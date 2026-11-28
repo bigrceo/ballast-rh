@@ -119,3 +119,34 @@ export function backtest(h: History, w: Record<string, number>, from = POLICY.wi
   for (let i = from; i < h.days.length; i++) out.push(syms.reduce((a, s) => a + (w[s] / tot) * (h.closes[s][i].p / h.closes[s][from].p), 0) * 100);
   return out;
 }
+
+/** Each decision is a call: did the agent's new weights beat SPY until the next decision (or today)? */
+export type Call = { n: number; from: string; to: string; agent: number; spy: number; won: boolean; open: boolean };
+export function scoreCalls(h: History, run: Run, syms: string[]): Call[] {
+  const idx = new Map(h.days.map((d, i) => [d, i]));
+  return run.journal.map((e, k) => {
+    const a = idx.get(e.day)!;
+    const next = run.journal[k + 1];
+    const b = next ? idx.get(next.day)! : h.days.length - 1;
+    const agent = (syms.reduce((s, x) => s + e.target[x] * (h.closes[x][b].p / h.closes[x][a].p), 0) / syms.reduce((s, x) => s + e.target[x], 0) - 1) * 100;
+    const spy = (h.closes.SPY[b].p / h.closes.SPY[a].p - 1) * 100;
+    return { n: e.n, from: e.day, to: h.days[b], agent: r2(agent), spy: r2(spy), won: agent > spy, open: !next };
+  });
+}
+
+/** Plain-English reading of a decision, built only from the entry's own numbers. */
+export function tape(e: Entry): string {
+  const syms = Object.keys(e.target);
+  if (e.n === 1) {
+    const top = [...syms].sort((a, b) => e.target[b] - e.target[a]).slice(0, 3);
+    return `Opened the basket. Heaviest: ${top.map((s) => `${s} ${(e.target[s] * 100).toFixed(0)}%`).join(", ")}, the calmest and steadiest names over 20 days.`;
+  }
+  const d = syms.map((s) => ({ s, d: e.target[s] - e.before[s] })).sort((a, b) => a.d - b.d);
+  const cut = d.filter((x) => x.d < -0.005).slice(0, 2);
+  const add = d.filter((x) => x.d > 0.005).reverse().slice(0, 2);
+  const f = (x: { s: string; d: number }) => `${x.s} ${x.d > 0 ? "+" : "−"}${Math.abs(x.d * 100).toFixed(1)} pts`;
+  const parts = [];
+  if (cut.length) parts.push(`Trimmed ${cut.map(f).join(", ")}`);
+  if (add.length) parts.push(`added ${add.map(f).join(", ")}`);
+  return `${parts.join("; ")}. ${(e.turnover * 100).toFixed(1)}% of the basket changed hands.`.replace(/^a/, "A");
+}
