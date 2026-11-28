@@ -47,7 +47,7 @@ export function Verify() {
           <p className="label">Head of the chain</p>
           <p className="display mt-2 break-all text-[28px]">{head ? short(head.hash) : "…"}</p>
           <p className="mt-1 text-[13px] text-ink-3">{run.journal.length} decisions · {run.checks} closes checked · {h.days[POLICY.window]} → {h.days[h.days.length - 1]}</p>
-          <button onClick={all} className="mt-6 bg-ink px-6 py-4 text-[15px] font-medium text-paper hover:bg-sea">Verify all {run.journal.length} against the chain</button>
+          <button onClick={all} className="mt-6 btn px-6 py-4 text-[15px] ">Verify all {run.journal.length} against the chain</button>
           {okCount > 0 && <p className="mt-3"><Status live>{okCount} / {run.journal.length} verified on-chain</Status></p>}
         </div>
       </div>

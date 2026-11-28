@@ -9,6 +9,7 @@ import { session } from "@/lib/market";
 import { explorerAddress } from "@/lib/chain";
 import { pct, short, usd } from "@/lib/fmt";
 import { Line } from "./Chart";
+import { Net } from "./Net";
 import { CA, Status } from "./Chrome";
 
 function CaLine() {
@@ -38,47 +39,80 @@ export function Home() {
     return run.nav[run.nav.length - 1].v * close;
   }, [q, run, h, lastDay]);
   const navSeries = run.nav.map((p) => p.v);
+  const spyRet = backtest(h, { SPY: 1 }).at(-1)! - 100;
+  const scored = scoreCalls(h, run, SYMBOLS).filter((c) => !c.open);
+  const callsWon = scored.filter((c) => c.won).length, callsClosed = scored.length;
   const startNav = 100;
   const [boardKey, setBoardKey] = useState(0);
 
   return (
     <main>
       {/* HERO */}
-      <section className="mx-auto max-w-[1240px] px-5 pt-10 md:px-10 md:pt-16">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Status live={!!q && !err}>Prices read on-chain by your browser</Status>
-          <Status live={sess === "open"}>{sess === "open" ? "US market open" : sess === "weekend" ? "Weekend mode · Friday close held" : "US market closed · last close held"}</Status>
-        </div>
-        <h1 className="display mt-8 max-w-[1000px] text-[56px] md:text-[112px]">
-          The stock basket <em className="text-sea">an agent</em> keeps level.
-        </h1>
-        <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.15fr] md:items-end">
-          <p className="max-w-md text-[17px] leading-relaxed text-ink-2">
-            Nine tokenized US stocks and ETFs on Robinhood Chain, bought in one click and settled in USDG. The agent rebalances by rules anyone can read, and every decision is hashed against the Chainlink rounds it used.
-          </p>
-          <div className="flex items-end justify-between gap-6 border-b rule pb-5">
-            <div>
-              <p className="label">Basket NAV · since {h.days[POLICY.window]}</p>
-              <p className="display mt-2 text-[64px] md:text-[84px]">{(liveNav ?? navSeries[navSeries.length - 1]).toFixed(2)}</p>
+      <section className="relative overflow-hidden border-b rule">
+        <div className="pointer-events-none absolute inset-0 opacity-60 md:opacity-100"><Net weights={run.weights} /></div>
+        <div className="relative mx-auto grid max-w-[1320px] gap-10 px-5 pb-24 pt-14 md:grid-cols-[1fr_340px] md:px-10 md:pb-28 md:pt-20">
+          <div className="max-w-[620px]">
+            <p className="label" style={{ color: "var(--sea)" }}>Robinhood Chain 4663 · Chainlink · USDG</p>
+            <h1 className="display mt-6 text-[50px] md:text-[84px]">An agent-run stock basket. <em>Every rebalance on the record.</em></h1>
+            <p className="mt-6 max-w-[500px] text-[16px] leading-relaxed text-ink-2">Nine stock tokens in one click. A rules-based agent rebalances at the US close, and each decision is hash-chained to the Chainlink rounds it read. Re-run it in your browser.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#desk" className="btn px-6 py-4 text-[15px]">Buy the basket</a>
+              <a href="#playground" className="btn2 bg-paper/60 px-6 py-4 text-[15px] backdrop-blur">Beat the agent</a>
             </div>
-            <div className="text-right">
-              <p className="label">Return</p>
-              <p className="display mt-2 text-[40px]" style={{ color: (liveNav ?? 100) >= startNav ? "var(--sea)" : "var(--rust)" }}>{pct((liveNav ?? navSeries[navSeries.length - 1]) - startNav)}</p>
-            </div>
+            <CaLine />
+            <p className="mt-3 text-[12px] text-ink-3">No deposit needed · Paper mode by default · Not investment advice</p>
           </div>
+          <aside className="self-start rounded-2xl border rule bg-paper-2/85 p-5 backdrop-blur-md">
+            <div className="flex items-center justify-between"><span className="label">Agent state</span><Status live={!!q && !err}>{q ? "Live" : "Reading"}</Status></div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="display text-[42px]">{(liveNav ?? navSeries[navSeries.length - 1]).toFixed(2)}</span>
+              <span className="text-[14px]" style={{ color: (liveNav ?? navSeries[navSeries.length - 1]) >= 100 ? "var(--up)" : "var(--rust)" }}>{pct((liveNav ?? navSeries[navSeries.length - 1]) - 100)}</span>
+            </div>
+            <p className="text-[11.5px] text-ink-3">NAV since {h.days[POLICY.window]} · SPY {pct(spyRet)}</p>
+            <div className="mt-4 space-y-2 border-t rule pt-3">
+              {[...SYMBOLS].sort((a, b) => run.weights[b] - run.weights[a]).map((s) => {
+                const tgt = run.journal[run.journal.length - 1].target[s];
+                return (
+                  <div key={s} className="grid grid-cols-[48px_1fr_44px] items-center gap-2.5 text-[12px]">
+                    <span>{s}</span>
+                    <span className="relative block h-1 rounded bg-white/10">
+                      <span className="absolute inset-y-0 left-0 rounded bg-sea" style={{ width: `${Math.min(100, (run.weights[s] / 0.22) * 100)}%` }} />
+                      <span className="absolute -top-[3px] h-2.5 w-px bg-ink" style={{ left: `${Math.min(100, (tgt / 0.22) * 100)}%` }} />
+                    </span>
+                    <span className="text-right text-ink-2">{(run.weights[s] * 100).toFixed(1)}%</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[11px] text-ink-3">Bar = weight · tick = target · trades past ±3 pts</p>
+            <Link href={`/verify#e${run.journal.length}`} className="mt-3 block border-t rule pt-3 text-[12.5px] text-ink-2 hover:text-ink">
+              <span className="label">Last decision · № {run.journal.length}</span>
+              <span className="mt-1.5 block">{tape(run.journal[run.journal.length - 1])}</span>
+              <span className="mt-1 block text-ink-3">{short(run.journal[run.journal.length - 1].hash)}</span>
+            </Link>
+          </aside>
         </div>
-        <div className="mt-8">
-          <Line days={h.days.slice(POLICY.window)} series={[navSeries, backtest(h, { SPY: 1 })]} labels={[h.days[POLICY.window], h.days[lastDay]]} names={["Ballast agent", "SPY alone"]} height={260} colors={["#1e4a42", "#b5832a"]} />
+        <div className="relative mx-auto flex max-w-[1320px] flex-wrap justify-between gap-3 px-5 pb-5 md:px-10">
+          <span className="label">{sess === "open" ? "US market open · agent checks at 16:00 ET" : sess === "weekend" ? "Weekend mode · Friday close held · next check Mon 16:00 ET" : "US market closed · last close held"}</span>
+          <span className="label">{q ? <><span style={{ color: "var(--sea)" }}>●</span> Block <span className="text-ink">{Number(block).toLocaleString("en-US")}</span> · 9 feeds read live</> : "Reading feeds…"}</span>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#desk" className="bg-ink px-6 py-4 text-[15px] font-medium text-paper hover:bg-sea">Buy the basket · No deposit needed</a>
-          <Link href="/verify" className="px-2 py-4 text-[15px] font-medium underline decoration-ink/30 hover:text-sea">Verify every decision</Link>
-        </div>
-        <CaLine />
       </section>
+      <div className="border-b rule">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-2 px-5 md:grid-cols-5 md:px-10">
+          {[
+            ["9", "Chainlink feeds read live"],
+            [`${run.journal.length} / ${run.journal.length}`, "decisions re-checkable on-chain"],
+            [`${callsWon} / ${callsClosed}`, "calls beat SPY"],
+            [`${run.checks}`, "US closes checked"],
+            ["npx", "github:bigrceo/ballast-rh"],
+          ].map(([a, b], i) => (
+            <div key={b} className={`py-5 ${i ? "md:border-l md:pl-5" : ""} rule`}><p className="display text-[26px]">{a}</p><p className="text-[12.5px] text-ink-2">{b}</p></div>
+          ))}
+        </div>
+      </div>
 
       {/* TAPE */}
-      <section className="mt-24 border-y rule bg-paper-2/60">
+      <section className="border-b rule bg-paper-2/60">
         <div className="mx-auto max-w-[1240px] overflow-x-auto px-5 md:px-10">
           <div className="flex min-w-max divide-x divide-ink/10">
             {ASSETS.map((a) => {
@@ -166,9 +200,9 @@ function Playground({ h, agentNav, onPosted }: { h: ReturnType<typeof useHistory
             <div><p className="label">Your mix</p><p className="display mt-1 text-[56px]" style={{ color: yours >= 0 ? "var(--ink)" : "var(--rust)" }}>{pct(yours)}</p></div>
             <div><p className="label">The agent</p><p className="display mt-1 text-[56px] text-sea">{pct(agent)}</p></div>
           </div>
-          <div className="mt-6"><Line days={h.days.slice(POLICY.window)} series={[series, agentNav]} labels={[h.days[POLICY.window], h.days[h.days.length - 1]]} names={["Your mix", "Agent"]} colors={["#13221f", "#1e4a42"]} height={300} /></div>
+          <div className="mt-6"><Line days={h.days.slice(POLICY.window)} series={[series, agentNav]} labels={[h.days[POLICY.window], h.days[h.days.length - 1]]} names={["Your mix", "Agent"]} colors={["#eceaf4", "#a78bfa"]} height={300} /></div>
           <div className="mt-6 flex flex-wrap items-center gap-6">
-            <button onClick={share} className="bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-sea">{yours > agent ? "I beat the agent · Share on X" : "Share my mix on X"}</button>
+            <button onClick={share} className="btn px-5 py-3 text-[14px] ">{yours > agent ? "I beat the agent · Share on X" : "Share my mix on X"}</button>
             <span className="text-[13px] text-ink-2">{yours > agent ? "Your mix is ahead. Post the card." : `The agent is ahead by ${(agent - yours).toFixed(2)} pts.`}</span>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); post(); }} className="mt-5 flex max-w-md items-end gap-3 border-b rule pb-2">
@@ -198,7 +232,7 @@ function Rules({ run }: { run: ReturnType<typeof runAgent> }) {
               "Trade only when a holding drifts more than 3 points from target. Otherwise hold.",
               "Weekends and holidays: no close, no trade. Friday’s prices hold until Monday.",
             ].map((t, i) => (
-              <li key={i} className="grid grid-cols-[40px_1fr] border-t rule pt-5"><span className="display text-[28px] text-brass">{i + 1}</span><span>{t}</span></li>
+              <li key={i} className="grid grid-cols-[40px_1fr] border-t rule pt-5"><span className="display text-[28px] text-sea">{i + 1}</span><span>{t}</span></li>
             ))}
           </ol>
         </div>
@@ -239,21 +273,21 @@ function Desk({ q, weights, h }: { q: ReturnType<typeof useLivePrices>["q"]; wei
   const reset = () => { setPaper(null); try { localStorage.removeItem(PAPER_KEY); } catch {} };
   const value = paper ? SYMBOLS.reduce((a, s) => a + (paper.units[s] ?? 0) * px(s), 0) : 0;
   return (
-    <section id="desk" className="mt-32 bg-ink text-paper">
+    <section id="desk" className="mt-32 border-y rule bg-paper-2">
       <div className="mx-auto grid max-w-[1240px] gap-14 px-5 py-24 md:grid-cols-[1fr_440px] md:px-10">
         <div>
-          <p className="label" style={{ color: "#ece6d9aa" }}>The desk</p>
-          <h2 className="display mt-4 text-[48px] md:text-[80px]">One click. <em className="text-brass">Nine</em> stocks.</h2>
-          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-paper/70">Paper mode buys the agent’s current weights at the live on-chain price and tracks your position in this browser. No wallet, no deposit.</p>
+          <p className="label" >The desk</p>
+          <h2 className="display mt-4 text-[48px] md:text-[80px]">One click. <em className="text-sea">Nine</em> stocks.</h2>
+          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink-2">Paper mode buys the agent’s current weights at the live on-chain price and tracks your position in this browser. No wallet, no deposit.</p>
           {paper && (
             <div className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-paper/15 pt-6">
-              <div><p className="label" style={{ color: "#ece6d999" }}>Put in</p><p className="mt-1 text-[22px]">{usd(paper.cost, 0)}</p></div>
-              <div><p className="label" style={{ color: "#ece6d999" }}>Worth now</p><p className="mt-1 text-[22px]">{usd(value)}</p></div>
-              <div><p className="label" style={{ color: "#ece6d999" }}>P&amp;L</p><p className="mt-1 text-[22px]" style={{ color: value >= paper.cost ? "#9cc7b4" : "#e59a86" }}>{pct(((value - paper.cost) / paper.cost) * 100)}</p></div>
+              <div><p className="label" >Put in</p><p className="mt-1 text-[22px]">{usd(paper.cost, 0)}</p></div>
+              <div><p className="label" >Worth now</p><p className="mt-1 text-[22px]">{usd(value)}</p></div>
+              <div><p className="label" >P&amp;L</p><p className="mt-1 text-[22px]" style={{ color: value >= paper.cost ? "#7ee0b5" : "#ff6b6b" }}>{pct(((value - paper.cost) / paper.cost) * 100)}</p></div>
             </div>
           )}
         </div>
-        <div className="bg-paper p-7 text-ink">
+        <div className="rounded-2xl border rule bg-paper p-7 text-ink">
           <div className="flex gap-6 border-b rule text-[14px] font-medium">
             <button onClick={() => setMode("paper")} className={`-mb-px border-b-2 pb-3 ${mode === "paper" ? "border-ink" : "border-transparent text-ink-3"}`}>Paper</button>
             <button onClick={() => setMode("usdg")} className={`-mb-px border-b-2 pb-3 ${mode === "usdg" ? "border-ink" : "border-transparent text-ink-3"}`}>USDG</button>
@@ -267,7 +301,7 @@ function Desk({ q, weights, h }: { q: ReturnType<typeof useLivePrices>["q"]; wei
                   <div key={s} className="flex justify-between"><span className="text-ink-2">{s} · {(weights[s] * 100).toFixed(1)}%</span><span>{((weights[s] * amt) / px(s)).toFixed(4)} @ {usd(px(s))}</span></div>
                 ))}
               </div>
-              <button onClick={buy} disabled={amt <= 0} className="mt-7 w-full bg-ink py-4 text-[15px] font-medium text-paper hover:bg-sea disabled:opacity-40">Buy the basket · No deposit needed</button>
+              <button onClick={buy} disabled={amt <= 0} className="mt-7 w-full btn py-4 text-[15px]  disabled:opacity-40">Buy the basket · No deposit needed</button>
               {paper && <button onClick={reset} className="mt-3 w-full text-[12px] text-ink-3 underline">Reset paper position</button>}
             </>
           ) : (
@@ -375,8 +409,8 @@ function Board({ k, agent }: { k: number; agent: number }) {
         </div>
         <div className="divide-y divide-ink/10 border-y rule">
           {above.map((r, i) => <Item key={r.mix} r={r} i={i + 1} />)}
-          <div className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 bg-ink px-3 py-3.5 text-paper">
-            <span className="text-[13px] text-paper/60">{above.length + 1}</span>
+          <div className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 bg-sea/15 px-3 py-3.5 text-ink">
+            <span className="text-[13px] text-sea">{above.length + 1}</span>
             <span className="text-[15px] font-medium">The Ballast agent</span>
             <span className="text-[15px]">{pct(agent)}</span>
           </div>

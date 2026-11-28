@@ -38,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ mix: string }
           </div>
         )}
         <div className="mt-14 flex flex-wrap gap-6">
-          <Link href={`/?mix=${mix}#playground`} className="bg-ink px-6 py-4 text-[15px] font-medium text-paper hover:bg-sea">Try to beat it</Link>
+          <Link href={`/?mix=${mix}#playground`} className="btn px-6 py-4 text-[15px] ">Try to beat it</Link>
           <Link href="/verify" className="px-2 py-4 text-[15px] font-medium underline decoration-ink/30">How the agent decides →</Link>
         </div>
       </main>

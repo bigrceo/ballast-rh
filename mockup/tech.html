@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090b;--bg2:#0d1114;--ink:#e9eef0;--ink2:#9aa6ad;--ink3:#5d6870;--acc:#3df2b0;--acc2:#7aa7ff;--warn:#ff6b57;--line:#ffffff12}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui;-webkit-font-smoothing:antialiased}
+.label{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--ink3)}
+.d{font-family:'Inter Tight',Inter;font-weight:600;letter-spacing:-.035em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 40px;border-bottom:1px solid var(--line)}
+nav .l{display:flex;gap:28px;align-items:center;font-size:13.5px;color:var(--ink2)}
+.btn{background:var(--acc);color:#04140d;font-weight:600;padding:11px 16px;border-radius:8px;font-size:13.5px;border:0}
+.btn2{background:transparent;color:var(--ink);font-weight:500;padding:11px 16px;border-radius:8px;font-size:13.5px;border:1px solid #ffffff26}
+.hero{position:relative;height:760px;overflow:hidden;border-bottom:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.copy{position:absolute;left:40px;top:90px;max-width:620px;z-index:2}
+h1{font-size:84px;line-height:.98}
+h1 span{color:var(--acc)}
+.ca{display:inline-flex;gap:12px;align-items:center;border:1px solid var(--line);background:#0d1114cc;border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--ink2);margin-top:18px}
+.ca b{color:var(--acc);font-weight:600;letter-spacing:.04em}
+.corner{position:absolute;z-index:2;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--ink3)}
+.corner b{color:var(--ink);letter-spacing:.02em}
+.panel{position:absolute;right:40px;top:90px;width:330px;z-index:2;background:#0d1114e6;border:1px solid var(--line);border-radius:12px;padding:18px;backdrop-filter:blur(8px)}
+.w{display:grid;grid-template-columns:52px 1fr 48px;gap:10px;align-items:center;font-size:12px;margin:9px 0}
+.w i{height:4px;background:#ffffff12;border-radius:2px;position:relative;display:block}
+.w i u{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:2px}
+.w i s{position:absolute;top:-3px;width:1px;height:10px;background:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);padding:0 40px;border-bottom:1px solid var(--line)}
+.strip div{padding:20px 0;font-size:12.5px;color:var(--ink2);border-right:1px solid var(--line);padding-left:18px}
+.strip div:first-child{padding-left:0}
+.strip b{display:block;color:var(--ink);font-family:'Inter Tight';font-size:24px;font-weight:600;letter-spacing:-.02em;margin-bottom:2px}
+.sec{max-width:1360px;margin:80px auto 0;padding:0 40px}
+.logos{display:flex;gap:36px;margin-top:26px}
+.logo{display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--ink2)}
+.pfp{width:132px;height:132px;border-radius:50%;overflow:hidden}
+.row{display:flex;gap:14px;align-items:center}
+</style></head><body>
+<nav>
+  <div class="row">
+    <svg width="30" height="30" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#3df2b0"/><rect x="22" y="40" width="10" height="40" fill="#07090b"/><rect x="38" y="28" width="10" height="52" fill="#07090b"/><rect x="54" y="48" width="10" height="32" fill="#07090b"/><rect x="70" y="34" width="10" height="46" fill="#07090b"/><rect x="16" y="54" width="70" height="5" fill="#07090b"/></svg>
+    <span class="d" style="font-size:19px;letter-spacing:-.02em">ballast</span>
+  </div>
+  <div class="l"><span>Playground</span><span>Board</span><span>Journal</span><span>Verify</span><span>llms.txt</span><button class="btn">Buy the basket</button></div>
+</nav>
+
+<section class="hero">
+  <canvas id="c"></canvas>
+  <div class="copy">
+    <p class="label" style="color:var(--acc)">■ Robinhood Chain 4663 · Chainlink · USDG</p>
+    <h1 class="d" style="margin-top:20px">An agent-run stock basket. <span>Every rebalance on the record.</span></h1>
+    <p style="margin-top:20px;font-size:16px;line-height:1.55;color:var(--ink2);max-width:500px">Nine stock tokens in one click. A rules-based agent rebalances at the US close, and each decision is hash-chained to the Chainlink rounds it read. Re-run it in your browser.</p>
+    <div class="row" style="margin-top:26px"><button class="btn" style="padding:14px 20px;font-size:14.5px">Buy the basket</button><button class="btn2" style="padding:14px 20px;font-size:14.5px">Beat the agent</button></div>
+    <div class="ca"><b>$BALLAST</b><span>0x7a3f…c91e</span><span style="color:var(--ink)">Copy</span></div>
+    <p style="margin-top:12px;font-size:12px;color:var(--ink3)">No deposit needed · Paper mode by default</p>
+  </div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between"><span class="label">Agent state</span><span class="label" style="color:var(--acc)">● Live</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span class="d" style="font-size:40px">104.08</span><span style="color:var(--acc);font-size:14px">+4.08%</span></div>
+    <p style="font-size:11.5px;color:var(--ink3);margin-top:2px">NAV since 2026-07-23 · SPY +2.91%</p>
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      <div class="w"><span>AAPL</span><i><u style="width:100%"></u><s style="left:98%"></s></i><span style="text-align:right">22.0%</span></div>
+      <div class="w"><span>SPY</span><i><u style="width:73%"></u><s style="left:75%"></s></i><span style="text-align:right">16.1%</span></div>
+      <div class="w"><span>MSFT</span><i><u style="width:51%"></u><s style="left:50%"></s></i><span style="text-align:right">11.0%</span></div>
+      <div class="w"><span>QQQ</span><i><u style="width:48%"></u><s style="left:46%"></s></i><span style="text-align:right">10.7%</span></div>
+      <div class="w"><span>AMZN</span><i><u style="width:47%"></u><s style="left:49%"></s></i><span style="text-align:right">10.3%</span></div>
+      <div class="w"><span>META</span><i><u style="width:45%"></u><s style="left:43%"></s></i><span style="text-align:right">9.9%</span></div>
+      <div class="w"><span>TSLA</span><i><u style="width:38%"></u><s style="left:36%"></s></i><span style="text-align:right">8.3%</span></div>
+      <div class="w"><span>GOOGL</span><i><u style="width:35%"></u><s style="left:37%"></s></i><span style="text-align:right">7.8%</span></div>
+      <div class="w"><span>NVDA</span><i><u style="width:16%"></u><s style="left:18%"></s></i><span style="text-align:right">3.6%</span></div>
+    </div>
+    <p style="font-size:11.5px;color:var(--ink3);margin-top:10px">Bar = weight · tick = target · band ±3 pts</p>
+    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--ink2)"><span class="label">Last decision · № 11</span><p style="margin-top:6px">Trimmed TSLA −3.0 pts, added MSFT +1.7. <span style="color:var(--ink3)">0xf889…1f91</span></p></div>
+  </div>
+  <span class="corner" style="left:40px;bottom:22px">Weekend mode · <b>Friday close held</b> · next check Mon 16:00 ET</span>
+  <span class="corner" style="right:40px;bottom:22px"><span style="color:var(--acc)">●</span> Block <b>124,736,018</b> · 9 feeds read 4 s ago</span>
+</section>
+<div class="strip">
+  <div><b>9</b>Chainlink feeds read live</div>
+  <div><b>11 / 11</b>decisions verified on-chain</div>
+  <div><b>5 / 10</b>calls beat SPY</div>
+  <div><b>0</b>mixes ahead of the agent</div>
+  <div><b>npx</b>github:bigrceo/ballast-rh</div>
+</div>
+
+<section class="sec">
+  <p class="label">Logo · tech options</p>
+  <div class="logos">
+    <div class="logo"><div class="pfp"><svg viewBox="0 0 100 100" width="132" height="132"><rect width="100" height="100" fill="#3df2b0"/><rect x="24" y="38" width="9" height="36" fill="#07090b"/><rect x="38" y="26" width="9" height="48" fill="#07090b"/><rect x="52" y="44" width="9" height="30" fill="#07090b"/><rect x="66" y="32" width="9" height="42" fill="#07090b"/><rect x="19" y="52" width="62" height="5" fill="#07090b"/></svg></div>A · Weights, leveled line</div>
+    <div class="logo"><div class="pfp"><svg viewBox="0 0 100 100" width="132" height="132"><rect width="100" height="100" fill="#07090b"/><g fill="#3df2b0"><circle cx="50" cy="50" r="9"/><circle cx="50" cy="22" r="5"/><circle cx="70" cy="30" r="4"/><circle cx="78" cy="50" r="6"/><circle cx="70" cy="70" r="4"/><circle cx="50" cy="78" r="5"/><circle cx="30" cy="70" r="3.5"/><circle cx="22" cy="50" r="4.5"/><circle cx="30" cy="30" r="3"/></g><g stroke="#3df2b0" stroke-opacity=".45" stroke-width="1.5"><path d="M50 50L50 22M50 50L70 30M50 50L78 50M50 50L70 70M50 50L50 78M50 50L30 70M50 50L22 50M50 50L30 30"/></g></svg></div>B · Nine-node basket</div>
+    <div class="logo"><div class="pfp"><svg viewBox="0 0 100 100" width="132" height="132"><rect width="100" height="100" fill="#0d1114"/><path d="M20 62H80" stroke="#3df2b0" stroke-width="6"/><path d="M50 62L38 80H62Z" fill="#3df2b0"/><rect x="24" y="40" width="16" height="16" fill="#e9eef0"/><rect x="60" y="34" width="16" height="22" fill="#3df2b0"/></svg></div>C · Balance, two weights</div>
+  </div>
+</section>
+<div style="height:80px"></div>
+
+<script>
+// Corbel-like dotted terrain + 9 asset nodes linked to the agent core, with tx pulses.
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;
+function rs(){W=c.width=c.offsetWidth*2;H=c.height=c.offsetHeight*2}rs();
+const A=[["NVDA",.036],["MSFT",.11],["GOOGL",.078],["AAPL",.22],["AMZN",.103],["META",.099],["TSLA",.083],["SPY",.161],["QQQ",.107]];
+let t=0;
+function f(){t+=.008;x.clearRect(0,0,W,H);
+ const cx=W*.5,cy=H*.66;
+ for(let r=0;r<34;r++){for(let k=0;k<90;k++){
+   const u=k/89-.5,v=r/33;const z=.35+v*.9;
+   const h=Math.sin(u*9+t*2+r*.25)*Math.cos(v*6-t)*38+Math.sin(u*20-t*1.5)*10;
+   const px=cx+u*W*1.25*z,py=H*.42+v*H*.62-h*z;
+   x.fillStyle=`rgba(61,242,176,${.05+v*.28})`;x.fillRect(px,py,2.4*z,2.4*z);}}
+ const R=H*.24;
+ A.forEach(([s,w],i)=>{const a=-Math.PI/2+i/9*Math.PI*2+Math.sin(t+i)*.05;
+  const nx=cx+Math.cos(a)*R*1.55,ny=cy+Math.sin(a)*R*.55;
+  x.strokeStyle='rgba(122,167,255,.35)';x.lineWidth=2;x.beginPath();x.moveTo(cx,cy);x.quadraticCurveTo((cx+nx)/2,(cy+ny)/2-60,nx,ny);x.stroke();
+  const p=(t*.6+i*.11)%1,qx=(1-p)*(1-p)*cx+2*(1-p)*p*((cx+nx)/2)+p*p*nx,qy=(1-p)*(1-p)*cy+2*(1-p)*p*((cy+ny)/2-60)+p*p*ny;
+  x.fillStyle='#e9eef0';x.beginPath();x.arc(qx,qy,3.5,0,7);x.fill();
+  const rr=8+w*140;const g=x.createRadialGradient(nx,ny,0,nx,ny,rr*2.4);g.addColorStop(0,'rgba(61,242,176,.5)');g.addColorStop(1,'rgba(61,242,176,0)');x.fillStyle=g;x.beginPath();x.arc(nx,ny,rr*2.4,0,7);x.fill();
+  x.fillStyle='#3df2b0';x.beginPath();x.arc(nx,ny,rr*.45,0,7);x.fill();
+  x.fillStyle='#e9eef0';x.font='600 22px Inter';x.fillText(s+'  '+(w*100).toFixed(1)+'%',nx+rr*.6+6,ny+7);});
+ const g=x.createRadialGradient(cx,cy,0,cx,cy,90);g.addColorStop(0,'rgba(233,238,240,.9)');g.addColorStop(1,'rgba(233,238,240,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,90,0,7);x.fill();
+ x.fillStyle='#07090b';x.font='700 22px Inter';x.textAlign='center';x.fillText('AGENT',cx,cy+8);x.textAlign='left';
+ requestAnimationFrame(f)}f();
+</script>
+</body></html>

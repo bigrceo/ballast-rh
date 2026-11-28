@@ -26,22 +26,22 @@ export default async function Image({ params }: { params: Promise<{ mix: string 
   const mixLine = Object.entries(w).map(([s, v]) => `${s} ${Math.round((v / tot) * 100)}%`).join("  ·  ");
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#ece6d9", color: "#13221f", padding: "64px 72px", fontFamily: "Serif" }}>
-        <div style={{ display: "flex", fontFamily: "Sans", fontSize: 20, letterSpacing: 3, color: "#4a5753" }}>BALLAST · MY MIX VS THE AGENT</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#07080c", color: "#eceaf4", padding: "64px 72px", fontFamily: "Serif" }}>
+        <div style={{ display: "flex", fontFamily: "Sans", fontSize: 20, letterSpacing: 3, color: "#a19fb2" }}>BALLAST · MY MIX VS THE AGENT</div>
         <div style={{ display: "flex", fontSize: 96, lineHeight: 1, marginTop: 36, letterSpacing: -2 }}>
-          {won ? "I beat" : "The agent beat"}&nbsp;<span style={{ fontFamily: "Italic", color: "#1e4a42" }}>{won ? "the agent." : "my mix."}</span>
+          {won ? "I beat" : "The agent beat"}&nbsp;<span style={{ color: "#a78bfa" }}>{won ? "the agent." : "my mix."}</span>
         </div>
         <div style={{ display: "flex", marginTop: 56 }}>
           <div style={{ display: "flex", flexDirection: "column", marginRight: 96 }}>
-            <span style={{ fontFamily: "Sans", fontSize: 18, letterSpacing: 3, color: "#4a5753" }}>MY MIX</span>
-            <span style={{ fontSize: 104, lineHeight: 1.05, color: yours >= 0 ? "#13221f" : "#a8432f" }}>{sign(yours)}</span>
+            <span style={{ fontFamily: "Sans", fontSize: 18, letterSpacing: 3, color: "#a19fb2" }}>MY MIX</span>
+            <span style={{ fontSize: 104, lineHeight: 1.05, color: yours >= 0 ? "#eceaf4" : "#ff6b6b" }}>{sign(yours)}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontFamily: "Sans", fontSize: 18, letterSpacing: 3, color: "#4a5753" }}>THE AGENT</span>
-            <span style={{ fontSize: 104, lineHeight: 1.05, color: "#1e4a42" }}>{sign(agent)}</span>
+            <span style={{ fontFamily: "Sans", fontSize: 18, letterSpacing: 3, color: "#a19fb2" }}>THE AGENT</span>
+            <span style={{ fontSize: 104, lineHeight: 1.05, color: "#a78bfa" }}>{sign(agent)}</span>
           </div>
         </div>
-        <div style={{ display: "flex", marginTop: "auto", justifyContent: "space-between", fontFamily: "Sans", fontSize: 22, color: "#4a5753" }}>
+        <div style={{ display: "flex", marginTop: "auto", justifyContent: "space-between", fontFamily: "Sans", fontSize: 22, color: "#a19fb2" }}>
           <span>{mixLine.slice(0, 70)}</span>
           <span>{h.days[20]} → {h.days[h.days.length - 1]}</span>
         </div>

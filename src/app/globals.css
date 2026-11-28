@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #ece6d9;
-  --paper-2: #e3dccc;
-  --ink: #13221f;
-  --ink-2: #4a5753;
-  --ink-3: #7d8681;
-  --sea: #1e4a42;
-  --brass: #b5832a;
-  --rust: #a8432f;
-  --rule: #13221f1f;
+  --paper: #07080c;
+  --paper-2: #0e1017;
+  --ink: #eceaf4;
+  --ink-2: #a19fb2;
+  --ink-3: #636175;
+  --sea: #a78bfa;
+  --brass: #a78bfa;
+  --rust: #ff6b6b;
+  --up: #7ee0b5;
+  --rule: #ffffff14;
 }
 
 @theme inline {
@@ -22,15 +23,21 @@
   --color-brass: var(--brass);
   --color-rust: var(--rust);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-serif), Georgia, serif;
+  --font-display: var(--font-display), Inter, sans-serif;
 }
 
 html { background: var(--paper); color: var(--ink); }
 body { font-family: var(--font-inter), system-ui, sans-serif; font-feature-settings: "tnum" 1, "ss01" 1; }
 .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); }
-.display { font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.95; }
+.display { font-family: var(--font-display), Inter, sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; }
+.display em { font-style: normal; color: var(--sea); }
+.btn { background: var(--sea); color: #0b0714; font-weight: 600; border-radius: 10px; transition: background .15s; }
+.btn:hover { background: #c4b0ff; }
+.btn2 { border: 1px solid #ffffff26; border-radius: 10px; font-weight: 500; }
+.btn2:hover { border-color: var(--sea); }
 .rule { border-color: var(--rule); }
-.grain { background-image: radial-gradient(#13221f0d 1px, transparent 1px); background-size: 3px 3px; }
+
 input[type="range"] { accent-color: var(--sea); }
 a { text-underline-offset: 3px; }
-::selection { background: var(--brass); color: var(--paper); }
+::selection { background: var(--sea); color: #0b0714; }
+input[type="number"]::-webkit-inner-spin-button { opacity: .3; }
